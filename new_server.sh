@@ -34,7 +34,11 @@ NODE_MAJOR="22"
 
 # === Обновление системы ===
 echo "🔄 Обновление пакетов системы..."
-apt-get update && apt-get upgrade -y
+export DEBIAN_FRONTEND=noninteractive
+export UCF_FORCE_CONFFOLD=1
+apt-get update && apt-get upgrade -y \
+  -o Dpkg::Options::="--force-confdef" \
+  -o Dpkg::Options::="--force-confold"
 
 # === Установка пакетов (с fail2ban) ===
 echo "📦 Установка необходимых пакетов..."
