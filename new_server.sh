@@ -5,13 +5,15 @@ set -e
 # === Защита от обрыва соединения ===
 if [ -z "$STY" ] && [ -z "$TMUX" ]; then
     echo "⚠️  Скрипт не запущен в screen/tmux!"
-    echo "Для защиты от обрыва SSH установим screen и перезапустим скрипт."
+    echo "Для защиты от обрыва SSH установим tmux и перезапустим скрипт."
     read -p "Продолжить? (Y/n): " -n 1 -r || REPLY="y"
     echo
     if [[ ! $REPLY =~ ^[Nn]$ ]]; then
-        apt-get update -qq && apt-get install -y screen
-        echo "🔄 Перезапуск в screen..."
-        exec screen -S setup bash "$0" "$@"
+        if ! command -v tmux >/dev/null 2>&1; then
+            apt-get update -qq && apt-get install -y tmux
+        fi
+        echo "🔄 Перезапуск в tmux..."
+        exec tmux new-session -A -s setup -- bash "$0" "$@"
     fi
 fi
 
@@ -37,7 +39,7 @@ apt-get update && apt-get upgrade -y
 # === Установка пакетов (с fail2ban) ===
 echo "📦 Установка необходимых пакетов..."
 apt-get install -y \
-  sudo curl wget git ufw htop unzip mc ncdu \
+  sudo curl wget git ufw htop unzip mc ncdu tmux \
   software-properties-common apt-transport-https \
   ca-certificates build-essential psmisc vim fail2ban
 
@@ -445,9 +447,9 @@ echo "========================================"
 echo "Лог: /var/log/server-setup.log"
 echo "Бэкапы SSH: /root/ssh-backup-* и /etc/ssh/sshd_config.backup-*"
 echo ""
-echo "💡 Работа со screen:"
-echo "   Выход без закрытия: Ctrl+A затем D"
-echo "   Возврат в сессию: screen -r setup"
+echo "💡 Работа с tmux:"
+echo "   Выход без закрытия: Ctrl+B затем D"
+echo "   Возврат в сессию: tmux attach -t setup"
 echo ""
 echo "🚀 Настройка завершена: $(date)"
 echo "========================================"
